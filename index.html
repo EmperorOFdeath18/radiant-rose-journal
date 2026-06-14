@@ -1384,8 +1384,8 @@ font-family:var(--font-mono);
 
       <div class="form-grid3">
         <div class="field"><label>Entry (USDT)</label><input id="i-entry" type="number" placeholder="65000" step="any" oninput="updatePreview()"></div>
-        <div class="field"><label>Stop Loss</label><input id="i-sl" type="number" placeholder="63000" step="any" oninput="updatePreview()"></div>
-        <div class="field"><label>Take Profit</label><input id="i-tp" type="number" placeholder="70000" step="any" oninput="updatePreview()"></div>
+        <div class="field"><label>Stop Loss (opsional)</label><input id="i-sl" type="number" placeholder="Bisa diisi nanti" step="any" oninput="updatePreview()"></div>
+        <div class="field"><label>Take Profit (opsional)</label><input id="i-tp" type="number" placeholder="Bisa diisi nanti" step="any" oninput="updatePreview()"></div>
       </div>
       <div class="form-grid3">
         <div class="field"><label>Modal (USDT)</label><input id="i-size" type="number" placeholder="100" step="any" oninput="updatePreview()"></div>
@@ -2087,12 +2087,6 @@ const favorites = [
   }
 )
 
-      const text = await res.text()
-
-let data
-
-try{
-
   data = JSON.parse(text)
 
 }catch(err){
@@ -2334,20 +2328,21 @@ function calcLiquidPrice(entry, leverage, side){
     if(o.status !== 'OPEN')
       continue
 
-    if(
-      !o.tp ||
-      !o.sl
-    ){
-      continue
-    }
-
     // LONG
     if(isLong){
 
-      if(price >= o.tp)
+      if(
+        Number.isFinite(Number(o.tp)) &&
+        Number(o.tp) > 0 &&
+        price >= Number(o.tp)
+      )
         hitTP = true
 
-      if(price <= o.sl)
+       if(
+        Number.isFinite(Number(o.sl)) &&
+        Number(o.sl) > 0 &&
+        price <= Number(o.sl)
+      )
         hitSL = true
 
     }
@@ -2355,10 +2350,18 @@ function calcLiquidPrice(entry, leverage, side){
     // SHORT
     else{
 
-      if(price <= o.tp)
+    if(
+        Number.isFinite(Number(o.tp)) &&
+        Number(o.tp) > 0 &&
+        price <= Number(o.tp)
+      )
         hitTP = true
 
-      if(price >= o.sl)
+      if(
+        Number.isFinite(Number(o.sl)) &&
+        Number(o.sl) > 0 &&
+        price >= Number(o.sl)
+      )
         hitSL = true
 
     }
@@ -2408,6 +2411,17 @@ const xt =
 ){
   return
 }
+
+   const notional = size * lev
+  const entryFee = notional * fee(et)
+  const exitFee = notional * fee(xt)
+
+  document.getElementById('p-notional').textContent='$'+notional.toFixed(2);
+  document.getElementById('p-fee-e').textContent='-$'+entryFee.toFixed(4);
+  document.getElementById('p-fee-x').textContent='-$'+exitFee.toFixed(4);
+  document.getElementById('p-fee-t').textContent='-$'+(entryFee + exitFee).toFixed(4);
+
+  
   if(
   !Number.isFinite(sl) ||
   !Number.isFinite(tp)
@@ -2428,10 +2442,6 @@ const xt =
   return
 }
   const c=calc(entry,sl,tp,size,lev,getDir(),et,xt);
-  document.getElementById('p-notional').textContent='$'+c.n.toFixed(2);
-  document.getElementById('p-fee-e').textContent='-$'+c.fe.toFixed(4);
-  document.getElementById('p-fee-x').textContent='-$'+c.fx.toFixed(4);
-  document.getElementById('p-fee-t').textContent='-$'+c.fee_total.toFixed(4);
   document.getElementById('p-rr').textContent='1 : '+c.rr.toFixed(2);
   document.getElementById('p-profit').textContent =
   (c.pNet >= 0 ? '+' : '') +
@@ -2513,8 +2523,8 @@ async function saveOpen(){
     : 'OPEN',
 
       entry: v.entry,
-      sl: v.sl,
-      tp: v.tp,
+      sl: Number.isFinite(v.sl) ? v.sl : null,
+      tp: Number.isFinite(v.tp) ? v.tp : null,
 
       margin: v.size,
       leverage: v.lev,
@@ -2971,7 +2981,7 @@ async function renderOpen(){
       </div>
 
       <div class="tc-value pos">
-        ${p.tp}
+         ${p.tp || '-'}
       </div>
     </div>
 
@@ -2981,7 +2991,7 @@ async function renderOpen(){
       </div>
 
       <div class="tc-value neg">
-        ${p.sl}
+        ${p.sl || '-'}
       </div>
      </div>
 
