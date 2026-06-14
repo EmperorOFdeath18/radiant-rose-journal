@@ -2087,11 +2087,6 @@ const favorites = [
   }
 )
 
-      const target =
-  encodeURIComponent(
-    `https://api.bybit.id/v5/market/tickers?category=linear&t=${Date.now()}`
-  )
-
       const text = await res.text()
 
 let data
@@ -4496,12 +4491,6 @@ updateBadge()
 
     `).join('')
     
-    renderDashboard()
-renderPending()
-renderOpen()
-renderJournal()
-renderStats()
-updateBadge()
 }
   
 async function loadDonations(){
